@@ -44,6 +44,10 @@ VITE_DEFAULT_LNG=77.5946
 
 Restart `npm run dev` after editing `.env`. No UI code changes are required — all requests route through `frontend/src/services/api.js`.
 
+## Backend and Admin Dashboard (Member 3)
+
+Setup, run and test instructions are in [backend/README.md](backend/README.md).
+
 ## Structure
 
 ```text

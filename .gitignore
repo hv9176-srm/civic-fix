@@ -21,3 +21,14 @@ Thumbs.db
 # Editor
 .vscode/
 .idea/
+
+# Backend
+.venv/
+__pycache__/
+.pytest_cache/
+*.db
+*.db-journal
+backend/uploads/
+
+# Local tool settings
+.claude/
