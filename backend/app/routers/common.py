@@ -5,6 +5,7 @@ from fastapi import HTTPException, Request, UploadFile
 from sqlalchemy import Select, func, or_, select, true
 from sqlalchemy.orm import Session, selectinload
 
+from ..db import begin_change
 from ..images import image_path, save_image
 from ..models import (
     CLOSED, Category, CategoryRoute, Complaint, ComplaintImage, ImageKind, Role, Severity, Status,
@@ -25,6 +26,8 @@ def staff_scope(user: User):
 
 
 def find(db: Session, public_id: str, *conditions, lock: bool = False) -> Complaint:
+    if lock:
+        begin_change(db)
     query = select(Complaint).where(Complaint.public_id == public_id, *conditions)
     complaint = db.scalar(query.with_for_update() if lock else query)
     if not complaint:

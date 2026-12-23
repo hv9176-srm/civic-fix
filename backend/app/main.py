@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.exc import DataError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import JSONResponse
 
@@ -107,6 +108,13 @@ async def http_error(_request: Request, error: StarletteHTTPException) -> JSONRe
     return JSONResponse(
         {"detail": error.detail, "code": code}, error.status_code, headers=error.headers
     )
+
+
+@app.exception_handler(DataError)
+@app.exception_handler(UnicodeEncodeError)
+async def unstorable_text(_request: Request, _error: Exception) -> JSONResponse:
+    """Text with characters the database cannot store, such as a NUL byte."""
+    return JSONResponse({"detail": "The text has invalid characters.", "code": "BAD_REQUEST"}, 400)
 
 
 @app.get("/api/v1/health", tags=["public"])

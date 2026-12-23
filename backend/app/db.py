@@ -1,6 +1,6 @@
 from collections.abc import Iterator
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from .config import settings
@@ -24,6 +24,16 @@ SessionLocal = sessionmaker(engine, expire_on_commit=False)
 
 class Base(DeclarativeBase):
     pass
+
+
+def begin_change(db: Session) -> None:
+    """Call before reading a row in order to change it.
+
+    PostgreSQL locks the row through SELECT ... FOR UPDATE. SQLite ignores that, so two
+    simultaneous clicks could both pass the same check; here it locks the database instead.
+    """
+    if is_sqlite:
+        db.execute(text("BEGIN IMMEDIATE"))
 
 
 def get_db() -> Iterator[Session]:

@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, File, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import Session, selectinload
 
 from .. import ai, audit, security, workflow
@@ -22,6 +22,9 @@ from .common import expect_status, filtered, find, page_of, render, render_one, 
 router = APIRouter()
 
 
+PHOTO_GONE = "A photo is no longer available. Please upload it again."
+
+
 def own_uploads(db: Session, user: User, ids: list[str]) -> list[ComplaintImage]:
     """The user's uploads that no complaint uses yet."""
     ids = list(dict.fromkeys(ids))
@@ -33,10 +36,9 @@ def own_uploads(db: Session, user: User, ids: list[str]) -> list[ComplaintImage]
             ComplaintImage.complaint_id.is_(None),
         )
         .order_by(ComplaintImage.created_at)
-        .with_for_update()
     ).all()
     if len(images) != len(ids):
-        raise HTTPException(400, "A photo is no longer available. Please upload it again.")
+        raise HTTPException(400, PHOTO_GONE)
     return list(images)
 
 
@@ -129,8 +131,17 @@ def create_complaint(body: ComplaintIn, user: Citizen, db: DB, ip: ClientIP, req
     db.add(complaint)
     db.flush()
     complaint.reference_code = f"CFX-{complaint.created_at.year}-{1000 + complaint.id}"
-    for image in images:
-        image.complaint_id = complaint.id
+    # Checked again while saving, in case the same photos were just used by another request.
+    claimed = db.execute(
+        update(ComplaintImage)
+        .where(
+            ComplaintImage.id.in_([image.id for image in images]),
+            ComplaintImage.complaint_id.is_(None),
+        )
+        .values(complaint_id=complaint.id)
+    ).rowcount
+    if claimed != len(images):
+        raise HTTPException(400, PHOTO_GONE)
     photos = f"{len(images)} photo{'' if len(images) == 1 else 's'} and " if images else ""
     workflow.add_event(
         db, complaint, "COMPLAINT_SUBMITTED", "Complaint submitted", user,
