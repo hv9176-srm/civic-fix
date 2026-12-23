@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Navigate, NavLink, Route, Routes } from "react-router-dom";
+import { Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { api, token } from "./api";
 import Account from "./pages/Account";
 import Audit from "./pages/Audit";
@@ -8,9 +8,11 @@ import Complaints from "./pages/Complaints";
 import Departments from "./pages/Departments";
 import Login from "./pages/Login";
 import Overview from "./pages/Overview";
+import { ForgotPassword, ResetPassword } from "./pages/PasswordReset";
 import Users from "./pages/Users";
 
 export default function App() {
+  const { pathname } = useLocation();
   const [user, setUser] = useState(null);
   const [ready, setReady] = useState(!token.get());
 
@@ -27,6 +29,13 @@ export default function App() {
     setUser(null);
   }, []);
 
+  const forgetUser = useCallback(() => {
+    token.clear();
+    setUser(null);
+  }, []);
+
+  if (pathname === "/forgot-password") return <ForgotPassword />;
+  if (pathname === "/reset-password") return <ResetPassword onDone={forgetUser} />;
   if (!ready) return <p className="center">Loading…</p>;
   if (!user) return <Login onLogin={setUser} />;
   const isAdmin = user.role === "admin";

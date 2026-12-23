@@ -29,6 +29,7 @@ __pycache__/
 *.db
 *.db-journal
 backend/uploads/
+backend/outbox/
 
 # Local tool settings
 .claude/

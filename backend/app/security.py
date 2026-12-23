@@ -132,6 +132,8 @@ class RateLimiter:
 login_by_account = RateLimiter(5, 15 * 60)
 login_by_ip = RateLimiter(50, 15 * 60)
 register_by_ip = RateLimiter(20, 60 * 60)
+resets_by_ip = RateLimiter(20, 60 * 60)
+resets_by_account = RateLimiter(3, 60 * 60)
 complaints_by_user = RateLimiter(20, 60 * 60)
 # Uploads, AI previews and notes, each counted separately per user.
 actions_by_user = RateLimiter(60, 60 * 60)

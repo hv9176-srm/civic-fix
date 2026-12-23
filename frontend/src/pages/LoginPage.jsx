@@ -109,6 +109,11 @@ export function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
               />
+              {!isMockMode && (
+                <Link to="/forgot-password" className="text-sm" style={{ color: 'var(--primary)', fontWeight: 600 }}>
+                  Forgot password?
+                </Link>
+              )}
             </div>
 
             <button type="submit" className="btn btn-primary btn-lg mt-2" disabled={submitting}>

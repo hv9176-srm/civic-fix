@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { api, token } from "../api";
 import { ErrorText, useAction } from "../ui";
 
@@ -32,6 +33,7 @@ export default function Login({ onLogin }) {
       </label>
       <ErrorText>{error}</ErrorText>
       <button className="primary" disabled={busy}>{busy ? "Logging in…" : "Log in"}</button>
+      <p className="center-text"><Link to="/forgot-password">Forgot password?</Link></p>
     </form>
   );
 }

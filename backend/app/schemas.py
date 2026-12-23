@@ -58,6 +58,19 @@ class PasswordIn(BaseModel):
     new_password: Password
 
 
+class ForgotIn(BaseModel):
+    email: str = Field(max_length=254)
+
+
+class ResetIn(BaseModel):
+    token: str = Field(max_length=100)
+    new_password: Password
+
+
+class MessageOut(BaseModel):
+    detail: str
+
+
 class PreferencesIn(BaseModel):
     default_anonymous: bool | None = None
     email_notifications: bool | None = None

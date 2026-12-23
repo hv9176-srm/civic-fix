@@ -41,6 +41,7 @@ td select { width: auto; max-width: 100%; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 7px; padding: 1rem 1.15rem; margin: 0 0 1rem; }
 .login { max-width: 23rem; margin: 14vh auto 0; padding: 1.75rem; }
 .login button { width: 100%; }
+.center-text { text-align: center; margin: 1rem 0 0; }
 .narrow { max-width: 26rem; }
 .error { color: var(--danger); margin: .5rem 0; }
 .success { color: #17663a; font-weight: 600; }

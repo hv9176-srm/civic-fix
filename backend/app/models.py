@@ -107,6 +107,13 @@ class User(Base):
     department: Mapped[Department | None] = relationship()
 
 
+class PasswordReset(Base):
+    __tablename__ = "password_resets"
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
 def random_id(prefix: str):
     return lambda: f"{prefix}_{secrets.token_hex(8)}"
 

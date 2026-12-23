@@ -12,6 +12,8 @@ os.environ.update(
     JWT_SECRET="test-jwt-secret-" + "x" * 32,
     AUDIT_SECRET="test-audit-secret-" + "x" * 32,
     AI_ANALYZER="",
+    OUTBOX_DIR=str(_dir / "outbox"),
+    SMTP_HOST="",
 )
 
 import pytest
@@ -36,6 +38,7 @@ def fresh_state():
     for limiter in (
         security.login_by_account, security.login_by_ip, security.register_by_ip,
         security.complaints_by_user, security.actions_by_user,
+        security.resets_by_ip, security.resets_by_account,
     ):
         limiter.hits.clear()
 

@@ -18,6 +18,7 @@ Set `VITE_API_MODE=api` in `frontend/.env`. Points to know:
 | Edit and withdraw | Status 409 once review has started. Editing the title or description runs the analysis again. |
 | Wrong file type | Status 415. Too many requests: 429. |
 | Log out | Please also call `POST /auth/logout`, which cancels the token on the server. |
+| Forgot password | `POST /auth/forgot-password` with `{ "email" }` always answers 202 with the same message. The emailed link opens `/reset-password#<token>`, which calls `POST /auth/reset-password` with `{ "token", "new_password" }` (204, or 400 if the link expired or was used). |
 | `email_notifications` | The choice is saved, but no emails are sent yet. |
 
 ## For Member 2 (AI model)

@@ -64,12 +64,19 @@ The backend uses a local SQLite file until you change this.
 New tables are added automatically, but changed columns are not. After changing a column in
 `models.py`, recreate the development database (for SQLite, stop the backend and delete `backend/civicfix.db`).
 
+## Password reset emails
+
+Until a mail server is set, each email is saved as a text file in `backend/outbox/`; open the newest one to get the link.
+To send real emails, fill in the `SMTP_` lines in `backend/.env` and restart the backend. For Gmail, turn on 2-step
+verification, create an "app password" in your Google account and use that, never your normal password.
+
 ## Security measures
 
 | Risk | Protection | Code |
 |---|---|---|
 | Stolen passwords | Argon2id hashing, 8-character minimum | `security.py` |
 | Password guessing | 5 attempts per account and address in 15 minutes | `security.py` |
+| Password reset abuse | Links are random, work once, expire in 30 minutes and are stored only as a hash; the reply never reveals whether an account exists | `password_reset.py` |
 | Stolen or old tokens | Tokens expire after 2 hours; logout, password and role changes cancel them | `security.py` |
 | Seeing other people's complaints | Every query is limited by role; others get "not found" or a reduced public version | `views.py` |
 | Malicious uploads | Decoded and re-encoded, size limits, random names, signed links that expire | `images.py` |
@@ -78,4 +85,4 @@ New tables are added automatically, but changed columns are not. After changing 
 | Altered audit logs | Each entry is chained to the previous one with a keyed hash | `audit.py` |
 
 Known limits: rate limits are held in memory, so they reset on restart and assume one server process.
-There is no email verification or password reset by email. Use HTTPS if this is ever put online.
+New accounts do not have to confirm their email address. Use HTTPS if this is ever put online.

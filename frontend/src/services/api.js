@@ -24,6 +24,17 @@ const liveApi = {
     setStoredToken(res.access_token, res.expires_in);
     return res;
   },
+  forgotPassword(email) {
+    return apiFetch('/auth/forgot-password', { method: 'POST', body: { email }, auth: false });
+  },
+  async resetPassword(token, newPassword) {
+    await apiFetch('/auth/reset-password', {
+      method: 'POST',
+      body: { token, new_password: newPassword },
+      auth: false,
+    });
+    clearStoredToken();
+  },
   async logout() {
     clearStoredToken();
   },

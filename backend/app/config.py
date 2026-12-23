@@ -36,6 +36,17 @@ class Settings(BaseSettings):
     escalation_step_hours: int = 48
     escalation_interval_seconds: int = 60
 
+    # Password reset emails. Without smtp_host they are saved in outbox_dir instead.
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    mail_from: str = ""
+    outbox_dir: Path = BACKEND_DIR / "outbox"
+    reset_minutes: int = 30
+    citizen_app_url: str = "http://localhost:5173"
+    admin_app_url: str = "http://localhost:5174"
+
     demo_password: str = ""
 
     @field_validator("database_url")
