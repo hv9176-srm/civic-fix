@@ -37,7 +37,10 @@ export const COMPLAINT_STATUSES = [
   { id: 'resolved', label: 'Resolved', step: 4, color: '#059669', bg: '#d1fae5' },
 ];
 
-export const STATUS_MAP = Object.fromEntries(COMPLAINT_STATUSES.map((s) => [s.id, s]));
+// Not part of the normal progress steps, so it stays out of COMPLAINT_STATUSES.
+const REJECTED = { id: 'rejected', label: 'Rejected', step: -1, color: '#b91c1c', bg: '#fef2f2' };
+
+export const STATUS_MAP = Object.fromEntries([...COMPLAINT_STATUSES, REJECTED].map((s) => [s.id, s]));
 
 export const SEVERITY_LEVELS = [
   { id: 'low', label: 'Low', color: '#059669', bg: '#ecfdf5', slaHours: 168 },

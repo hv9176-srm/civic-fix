@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import { CATEGORY_MAP, COMPLAINT_STATUSES, STATUS_MAP } from '../utils/constants';
-import { formatDateTime } from '../utils/format';
+import { formatConfidence, formatDateTime } from '../utils/format';
 import { Layout } from '../components/Layout';
 import { BeforeAfterSlider } from '../components/BeforeAfterSlider';
 import {
@@ -416,7 +416,7 @@ export function ComplaintDetailPage() {
                   </div>
                   <div>
                     <div className="text-xs text-muted">Confidence</div>
-                    <div className="font-semibold tabular">{Math.round(ai.category_confidence * 100)}%</div>
+                    <div className="font-semibold tabular">{formatConfidence(ai.category_confidence)}</div>
                   </div>
                 </div>
 

@@ -18,7 +18,7 @@ import {
   ISSUE_CATEGORIES,
   MAX_IMAGES,
 } from '../utils/constants';
-import { formatFileSize, validateImageFile } from '../utils/format';
+import { formatConfidence, formatFileSize, validateImageFile } from '../utils/format';
 import { Layout } from '../components/Layout';
 import { LocationPicker } from '../components/LocationPicker';
 import { SeverityBadge } from '../components/Badges';
@@ -415,7 +415,7 @@ export function ReportIssuePage() {
                       {CATEGORY_MAP[aiPreview.detected_category]?.label || aiPreview.detected_category}
                     </span>
                     <span className="text-xs font-semibold tabular" style={{ color: 'var(--primary)' }}>
-                      {Math.round(aiPreview.category_confidence * 100)}% conf.
+                      Confidence: {formatConfidence(aiPreview.category_confidence)}
                     </span>
                   </div>
 

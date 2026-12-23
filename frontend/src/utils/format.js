@@ -81,7 +81,7 @@ export function formatRelativeTime(iso) {
 
 export function getSlaStatus(slaDeadline, status) {
   if (!slaDeadline) return null;
-  if (status === 'resolved') {
+  if (status === 'resolved' || status === 'rejected') {
     return { label: 'Resolved', tone: 'success', isOverdue: false };
   }
   const remainingMs = new Date(slaDeadline).getTime() - Date.now();
@@ -92,6 +92,10 @@ export function getSlaStatus(slaDeadline, status) {
   }
   const text = hours >= 24 ? `${Math.floor(hours / 24)}d ${hours % 24}h left` : `${hours}h left`;
   return { label: text, tone: hours <= 12 ? 'warning' : 'neutral', isOverdue: false };
+}
+
+export function formatConfidence(value) {
+  return value == null ? 'Not available' : `${Math.round(value * 100)}%`;
 }
 
 export function getAreaLabel(address) {
