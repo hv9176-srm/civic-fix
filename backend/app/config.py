@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     cors_origins: list[str] = [
         f"http://{host}:{port}" for host in ("localhost", "127.0.0.1") for port in (5173, 5174)
     ]
-    public_details: bool = False
+    public_details: bool = True
 
     upload_dir: Path = BACKEND_DIR / "uploads"
     max_image_bytes: int = 5 * 1024 * 1024

@@ -14,6 +14,7 @@ os.environ.update(
     AI_ANALYZER="",
     OUTBOX_DIR=str(_dir / "outbox"),
     SMTP_HOST="",
+    PUBLIC_DETAILS="false",
 )
 
 import pytest

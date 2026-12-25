@@ -4,12 +4,14 @@ import uuid
 from datetime import timedelta
 from getpass import getpass
 
+from pathlib import Path
+
 from PIL import Image, ImageDraw
 from pydantic import ValidationError
 from sqlalchemy import select
 
 from . import ai, audit, workflow
-from .config import settings
+from .config import BACKEND_DIR, settings
 from .db import SessionLocal
 from .images import image_path
 from .models import (
@@ -59,15 +61,36 @@ SAMPLES = [
 ]
 
 
+DEMO_IMAGES_DIR = BACKEND_DIR.parent / "frontend" / "public" / "demo"
+DEMO_PHOTO_MAP = {
+    "Deep pothole near school gate": "pothole_before.jpg",
+    "Garbage pile not collected": "garbage_overflow.jpg",
+    "Streetlight not working": "broken_streetlight.jpg",
+    "Pothole at the junction": "pothole_before.jpg",
+    "before repair": "pothole_before.jpg",
+    "after repair": "pothole_after.jpg",
+}
+
+
 def sample_image(db, complaint, user, kind, text) -> None:
     filename = f"{uuid.uuid4().hex}.jpg"
-    picture = Image.new("RGB", (800, 500), (92, 104, 112))
-    ImageDraw.Draw(picture).text((40, 230), f"SAMPLE IMAGE: {text}", fill="white", font_size=28)
-    picture.save(image_path(filename), "JPEG")
+    source_name = DEMO_PHOTO_MAP.get(text)
+    source_path = DEMO_IMAGES_DIR / source_name if source_name else None
+    if source_path and source_path.is_file():
+        with Image.open(source_path) as img:
+            picture = img.convert("RGB")
+            picture.thumbnail((1280, 960))
+            picture.save(image_path(filename), "JPEG", quality=88)
+        original_name = source_name
+    else:
+        picture = Image.new("RGB", (800, 500), (92, 104, 112))
+        ImageDraw.Draw(picture).text((40, 230), f"SAMPLE IMAGE: {text}", fill="white", font_size=28)
+        picture.save(image_path(filename), "JPEG")
+        original_name = "sample.jpg"
     db.add(
         ComplaintImage(
             complaint_id=complaint.id, uploader_id=user.id, kind=kind, filename=filename,
-            original_name="sample.jpg", size_bytes=image_path(filename).stat().st_size,
+            original_name=original_name, size_bytes=image_path(filename).stat().st_size,
         )
     )
     db.flush()
