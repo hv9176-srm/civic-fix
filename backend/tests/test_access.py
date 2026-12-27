@@ -91,6 +91,7 @@ def test_officials_see_only_their_department(admin, roads, sanitation, complaint
 
 ADMIN_ONLY = [
     ("GET", "/admin/users"), ("POST", "/admin/users"), ("PATCH", "/admin/users/1"),
+    ("GET", "/admin/insights"), ("GET", "/admin/export.csv"),
     ("GET", "/admin/audit-logs"), ("GET", "/admin/audit-logs/verify"),
     ("POST", "/admin/departments"), ("PUT", "/admin/routes/pothole"),
     ("POST", "/admin/escalations/run"), ("GET", "/admin/complaints/X/reporter"),

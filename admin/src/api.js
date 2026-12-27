@@ -43,6 +43,14 @@ export async function api(path, options) {
   return response.status === 204 ? null : response.json();
 }
 
+/** Saves a file from the server. The login token cannot be sent with a plain link. */
+export async function download(path, filename) {
+  const url = URL.createObjectURL(await (await send(path)).blob());
+  const link = Object.assign(document.createElement("a"), { href: url, download: filename });
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 export function query(params) {
   const entries = Object.entries(params).filter(([, v]) => v !== "" && v != null && v !== false);
   return `?${new URLSearchParams(entries)}`;

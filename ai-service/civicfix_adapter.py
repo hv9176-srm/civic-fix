@@ -10,27 +10,23 @@ Matches docs/BACKEND_NOTES.md and docs/API_CONTRACT.md:
 """
 from __future__ import annotations
 
+import logging
 import re
 import sys
+from functools import lru_cache
 from pathlib import Path
 
+import torch
 from PIL import Image, ImageOps
 
 AI_DIR = Path(__file__).resolve().parent
 if str(AI_DIR) not in sys.path:
     sys.path.insert(0, str(AI_DIR))
 
+import prompts
 import ai_service  # Member 2's module (CLIP, DistilBART, optional MobileNetV3)
 
-# CivicFix contract prompts aligned with backend/app/models.py Category enum.
-CONTRACT_PROMPTS = {
-    "pothole": "a photo of a pothole on a road",
-    "garbage": "a photo of a pile of garbage or overflowing trash bins on a street",
-    "damaged_road": "a photo of a cracked, broken, or damaged asphalt road surface",
-    "streetlight": "a photo of a broken or damaged street light pole or lamp",
-    "drainage": "a photo of an overflowing drain, sewer, or waterlogged street gutter",
-    "other": "a photo of a person, animal, indoor room or unrelated object",
-}
+log = logging.getLogger("uvicorn.error")
 
 # Map Member 2's optional trained MobileNetV3 class names to CivicFix contract enums.
 CLASS_ALIAS = {
@@ -104,15 +100,39 @@ def _max_severity(a: str, b: str) -> str:
     return max((a, b), key=SEVERITY_ORDER.index)
 
 
+@lru_cache
+@torch.no_grad()
+def _category_features() -> torch.Tensor:
+    """One direction per category: the average of its six descriptions."""
+    clip = ai_service.clip()
+    rows = []
+    for descriptions in prompts.DESCRIPTIONS.values():
+        tokens = clip.tokenizer(descriptions, padding=True, return_tensors="pt")
+        features = clip.model.get_text_features(**tokens)
+        rows.append((features / features.norm(dim=-1, keepdim=True)).mean(0))
+    rows = torch.stack(rows)
+    return rows / rows.norm(dim=-1, keepdim=True)
+
+
+@torch.no_grad()
+def _classify_with_clip(image: Image.Image) -> tuple[str, float]:
+    """The "mean" method, which did best on the dev photos in research/evaluate.py."""
+    clip = ai_service.clip()
+    features = clip.model.get_image_features(**clip.image_processor(images=image, return_tensors="pt"))[0]
+    features = features / features.norm()
+    chances = (clip.model.logit_scale.exp() * _category_features() @ features).softmax(-1)
+    best = int(chances.argmax())
+    return list(prompts.DESCRIPTIONS)[best], float(chances[best])
+
+
 def _classify_image_contract(image: Image.Image) -> tuple[str, float, str]:
     # Use Member 2's fine-tuned MobileNetV3 if present; otherwise CLIP zero-shot.
     if ai_service.MODEL_PATH.exists():
         raw_issue, confidence, _ = ai_service.classify(image)
         return CLASS_ALIAS.get(raw_issue, "other"), float(confidence), "trained-mnv3+rules"
 
-    by_prompt = {prompt: cat for cat, prompt in CONTRACT_PROMPTS.items()}
-    top = ai_service.clip()(image, candidate_labels=list(by_prompt), hypothesis_template="{}")[0]
-    return by_prompt[top["label"]], float(top["score"]), "clip-vit-b32+rules"
+    category, confidence = _classify_with_clip(image)
+    return category, confidence, "clip-vit-b32-6prompts+rules"
 
 
 def _image_severity_contract(image: Image.Image, category: str) -> str:
@@ -135,9 +155,18 @@ def _build_summary(title: str, description: str, category: str, severity: str) -
     try:
         summary = ai_service.summarize(raw)
     except Exception:
+        log.exception("Summary model failed; using the original text")
         summary = raw
     summary = " ".join(summary.split())
     return summary[:497].rstrip() + "..." if len(summary) > 500 else summary
+
+
+def warm_up() -> None:
+    """Load every model once, so the first citizen does not have to wait for it."""
+    blank = Image.new("RGB", (224, 224))
+    _classify_image_contract(blank)
+    _image_severity_contract(blank, "pothole")
+    ai_service.summarizer()
 
 
 def analyze(
@@ -150,7 +179,7 @@ def analyze(
     text = f"{title}. {description}".lower()
     image_paths = image_paths or []
 
-    detected_category = category_hint if category_hint in CONTRACT_PROMPTS else None
+    detected_category = category_hint if category_hint in prompts.DESCRIPTIONS else None
     confidence: float | None = None
     visual_severity = "low"
     model_version = "rules+distilbart-v1"

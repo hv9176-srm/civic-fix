@@ -38,9 +38,11 @@ export function ReportIssuePage() {
     latitude: DEFAULT_CENTER.lat,
     longitude: DEFAULT_CENTER.lng,
     address: '',
+    pinSet: false, // the starting position is only the city centre
   });
 
   const [selectedFiles, setSelectedFiles] = useState([]); // [{ id, file, previewUrl }]
+  const uploadedRef = useRef(new Map()); // selected file id -> uploaded image
   const [dragging, setDragging] = useState(false);
 
   const [aiPreview, setAiPreview] = useState(null);
@@ -86,6 +88,17 @@ export function ReportIssuePage() {
     });
   };
 
+  // Uploads only photos that were not sent yet, so preview and submit share one upload.
+  const uploadSelected = async () => {
+    const uploaded = uploadedRef.current;
+    const waiting = selectedFiles.filter((f) => !uploaded.has(f.id));
+    if (waiting.length > 0) {
+      const res = await api.uploadImages(waiting.map((f) => f.file));
+      waiting.forEach((f, i) => uploaded.set(f.id, res.images[i]));
+    }
+    return selectedFiles.map((f) => uploaded.get(f.id));
+  };
+
   const handleRunAiPreview = async () => {
     setError('');
     if (title.trim().length < 4 && description.trim().length < 10) {
@@ -94,10 +107,12 @@ export function ReportIssuePage() {
     }
     setAnalyzing(true);
     try {
+      const images = await uploadSelected();
       const result = await api.analyzePreview({
         title,
         description,
         category_hint: autoDetect ? null : category,
+        image_ids: images.map((img) => img.id),
       });
       setAiPreview(result);
     } catch (err) {
@@ -124,18 +139,16 @@ export function ReportIssuePage() {
       return;
     }
 
+    if (!location.pinSet) {
+      setError('Please show where the issue is: click the map, search for the place, or use GPS.');
+      return;
+    }
+
     setSubmitting(true);
     try {
-      let imageIds = [];
-      let imageMeta = {};
-
-      if (selectedFiles.length > 0) {
-        const uploadRes = await api.uploadImages(selectedFiles.map((s) => s.file));
-        imageIds = (uploadRes.images || []).map((img) => img.id);
-        (uploadRes.images || []).forEach((img) => {
-          imageMeta[img.id] = { filename: img.filename };
-        });
-      }
+      const images = await uploadSelected();
+      const imageIds = images.map((img) => img.id);
+      const imageMeta = Object.fromEntries(images.map((img) => [img.id, { filename: img.filename }]));
 
       const created = await api.createComplaint({
         title: title.trim(),
@@ -154,6 +167,7 @@ export function ReportIssuePage() {
       selectedFiles.forEach((f) => URL.revokeObjectURL(f.previewUrl));
       navigate(`/complaints/${created.id}`, { state: { justCreated: true } });
     } catch (err) {
+      uploadedRef.current.clear(); // send the photos again on the next try
       setError(err.message || 'Failed to submit complaint. Please try again.');
     } finally {
       setSubmitting(false);

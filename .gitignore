@@ -33,3 +33,6 @@ backend/outbox/
 
 # Local tool settings
 .claude/
+
+# Research photos and generated files
+research/data/

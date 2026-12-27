@@ -7,6 +7,7 @@ import ComplaintDetail from "./pages/ComplaintDetail";
 import Complaints from "./pages/Complaints";
 import Departments from "./pages/Departments";
 import Login from "./pages/Login";
+import Insights from "./pages/Insights";
 import Overview from "./pages/Overview";
 import { ForgotPassword, ResetPassword } from "./pages/PasswordReset";
 import Users from "./pages/Users";
@@ -49,6 +50,7 @@ export default function App() {
           <NavLink to="/complaints">Complaints</NavLink>
           {isAdmin && <NavLink to="/users">Users</NavLink>}
           {isAdmin && <NavLink to="/departments">Departments</NavLink>}
+          {isAdmin && <NavLink to="/insights">Insights</NavLink>}
           {isAdmin && <NavLink to="/audit">Audit trail</NavLink>}
         </nav>
         <div className="who">
@@ -64,6 +66,7 @@ export default function App() {
           <Route path="/complaints/:id" element={<ComplaintDetail isAdmin={isAdmin} />} />
           {isAdmin && <Route path="/users" element={<Users me={user} />} />}
           {isAdmin && <Route path="/departments" element={<Departments />} />}
+          {isAdmin && <Route path="/insights" element={<Insights />} />}
           {isAdmin && <Route path="/audit" element={<Audit />} />}
           <Route path="/account" element={<Account />} />
           <Route path="*" element={<Navigate to="/" replace />} />

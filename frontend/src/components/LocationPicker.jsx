@@ -20,6 +20,10 @@ export function LocationPicker({ latitude, longitude, address, onChange }) {
   const [searching, setSearching] = useState(false);
   const [locating, setLocating] = useState(false);
   const [geoMessage, setGeoMessage] = useState('');
+  // True once the person placed the pin (map, GPS or search). Then a typed address never moves it.
+  const pinPlacedRef = useRef(false);
+  const lookedUpRef = useRef('');
+  const lookupIdRef = useRef(0);
 
   const lat = Number.isFinite(Number(latitude)) ? Number(latitude) : DEFAULT_CENTER.lat;
   const lng = Number.isFinite(Number(longitude)) ? Number(longitude) : DEFAULT_CENTER.lng;
@@ -57,7 +61,9 @@ export function LocationPicker({ latitude, longitude, address, onChange }) {
     }).addTo(map);
 
     const handleCoords = async (nextLat, nextLng) => {
-      onChange({ latitude: Number(nextLat.toFixed(6)), longitude: Number(nextLng.toFixed(6)) });
+      pinPlacedRef.current = true;
+      setGeoMessage('');
+      onChange({ latitude: Number(nextLat.toFixed(6)), longitude: Number(nextLng.toFixed(6)), pinSet: true });
       const resolved = await reverseGeocode(nextLat, nextLng);
       if (resolved) {
         onChange({
@@ -106,12 +112,14 @@ export function LocationPicker({ latitude, longitude, address, onChange }) {
       async (pos) => {
         const nextLat = Number(pos.coords.latitude.toFixed(6));
         const nextLng = Number(pos.coords.longitude.toFixed(6));
+        pinPlacedRef.current = true;
         mapRef.current?.setView([nextLat, nextLng], 16);
         markerRef.current?.setLatLng([nextLat, nextLng]);
         const resolved = await reverseGeocode(nextLat, nextLng);
         onChange({
           latitude: nextLat,
           longitude: nextLng,
+          pinSet: true,
           ...(resolved ? { address: resolved } : {}),
         });
         setLocating(false);
@@ -125,9 +133,9 @@ export function LocationPicker({ latitude, longitude, address, onChange }) {
     );
   };
 
-  const handleSearch = async () => {
-    const q = searchQuery.trim();
-    if (!q) return;
+  // Finds a place by name and moves the pin there.
+  const findPlace = async (q, { keepAddress }) => {
+    const id = ++lookupIdRef.current;
     setSearching(true);
     setGeoMessage('');
     try {
@@ -136,22 +144,48 @@ export function LocationPicker({ latitude, longitude, address, onChange }) {
       );
       if (!res.ok) throw new Error('Search failed');
       const results = await res.json();
+      // Ignore this answer if a newer lookup started or the person placed the pin meanwhile.
+      if (id !== lookupIdRef.current || (keepAddress && pinPlacedRef.current)) return;
       if (!results.length) {
+        if (keepAddress) onChange({ pinSet: false });
         setGeoMessage('No matching place found. Try a broader street name or drag the pin.');
       } else {
+        if (!keepAddress) pinPlacedRef.current = true;
         const hit = results[0];
         const nextLat = Number(Number(hit.lat).toFixed(6));
         const nextLng = Number(Number(hit.lon).toFixed(6));
         mapRef.current?.setView([nextLat, nextLng], 16);
         markerRef.current?.setLatLng([nextLat, nextLng]);
-        onChange({ latitude: nextLat, longitude: nextLng, address: hit.display_name });
-        setGeoMessage('Pin moved to searched location.');
+        onChange({
+          latitude: nextLat,
+          longitude: nextLng,
+          pinSet: true,
+          ...(keepAddress ? {} : { address: hit.display_name }),
+        });
+        setGeoMessage(
+          keepAddress
+            ? 'Pin moved to this address. Please check it is in the right place.'
+            : 'Pin moved to searched location.'
+        );
       }
     } catch {
       setGeoMessage('Address lookup is unavailable offline. Enter the address manually and drag the pin.');
     } finally {
-      setSearching(false);
+      if (id === lookupIdRef.current) setSearching(false);
     }
+  };
+
+  const handleSearch = () => {
+    const q = searchQuery.trim();
+    if (q) findPlace(q, { keepAddress: false });
+  };
+
+  // Runs when the person leaves the address box, so the pin matches what they typed.
+  const handleAddressDone = () => {
+    const q = address.trim();
+    if (pinPlacedRef.current || q.length < 4 || q === lookedUpRef.current) return;
+    lookedUpRef.current = q;
+    findPlace(q, { keepAddress: true });
   };
 
   return (
@@ -212,7 +246,10 @@ export function LocationPicker({ latitude, longitude, address, onChange }) {
           className="input"
           placeholder="e.g., MG Road, near Trinity Metro Exit 2, Bengaluru"
           value={address}
-          onChange={(e) => onChange({ address: e.target.value })}
+          onChange={(e) =>
+            onChange({ address: e.target.value, ...(pinPlacedRef.current ? {} : { pinSet: false }) })
+          }
+          onBlur={handleAddressDone}
           required
         />
       </div>
