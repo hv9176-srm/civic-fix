@@ -9,6 +9,7 @@ from sqlalchemy.exc import DataError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import JSONResponse
 
+from . import ai
 from .config import settings
 from .db import SessionLocal
 from .routers import admin, auth, citizen, staff
@@ -36,6 +37,7 @@ async def _job_loop() -> None:
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     init_db()
+    ai.warm_up()
     task = asyncio.create_task(_job_loop())
     yield
     task.cancel()

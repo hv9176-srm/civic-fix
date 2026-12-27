@@ -6,4 +6,4 @@ AI_SERVICE_DIR = Path(__file__).resolve().parent.parent / "ai-service"
 if str(AI_SERVICE_DIR) not in sys.path:
     sys.path.insert(0, str(AI_SERVICE_DIR))
 
-from civicfix_adapter import analyze  # noqa: E402,F401
+from civicfix_adapter import analyze, warm_up  # noqa: E402,F401

@@ -9,7 +9,7 @@ Set `VITE_API_MODE=api` in `frontend/.env`. Points to know:
 
 | Topic | Behaviour |
 |---|---|
-| Public map and shared links | People other than the reporter see only category, status, severity and a position rounded to about 100 m. The title becomes, for example, "Pothole reported", and photos, text and address are hidden. The team can show them by setting `PUBLIC_DETAILS=true` in `backend/.env`. The landmark, notes and exact position stay hidden either way. |
+| Public map and shared links | With `PUBLIC_DETAILS=false`, people other than the reporter see only category, status, severity and a position rounded to about 100 m. The title becomes, for example, "Pothole reported", and photos, text and address are hidden. They are shown when `PUBLIC_DETAILS=true` (the default); set it to `false` in `backend/.env` to hide them. The landmark, notes and exact position stay hidden either way. |
 | Photo links | Work in a plain `<img>`, but expire after 1 to 2 hours. Do not store them; load the complaint again. |
 | `rejected` status | Extra status for spam or invalid reports. The reason is in the last `timeline` item. |
 | `category_confidence` | `null` until Member 2's model is connected. |
@@ -48,8 +48,13 @@ def analyze(title: str, description: str, category_hint: str | None, image_paths
 - Load the model once, not on every call. Several calls can run at the same time.
 - The backend chooses the department, so `recommended_department_id` is not needed.
 
-To connect it, make the module importable from `backend/`, install its packages in `backend/.venv`, and set
-`AI_ANALYZER=your_module:analyze` in `backend/.env`.
+The model is in `ai-service/`, connected through `backend/ai_plugin.py`. To switch it on, from `backend/`:
+
+1. `.venv\Scripts\python -m pip install -r ../ai-service/requirements.txt`
+2. Set `AI_ANALYZER=ai_plugin:analyze` in `backend/.env`.
+3. Restart the backend. The first start downloads about 1.8 GB; wait for "AI model is ready" in its window.
+
+A module may also have a `warm_up()` function, which the backend runs once at startup.
 
 Until then, or if the function fails, keyword rules are used and `model_version` is `keyword-rules-v1`. A model
 error therefore never blocks a report; it appears in the backend log. Below 0.5 confidence, the category becomes `other`.

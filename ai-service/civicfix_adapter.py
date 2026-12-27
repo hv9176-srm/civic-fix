@@ -10,6 +10,7 @@ Matches docs/BACKEND_NOTES.md and docs/API_CONTRACT.md:
 """
 from __future__ import annotations
 
+import logging
 import re
 import sys
 from pathlib import Path
@@ -21,6 +22,8 @@ if str(AI_DIR) not in sys.path:
     sys.path.insert(0, str(AI_DIR))
 
 import ai_service  # Member 2's module (CLIP, DistilBART, optional MobileNetV3)
+
+log = logging.getLogger("uvicorn.error")
 
 # CivicFix contract prompts aligned with backend/app/models.py Category enum.
 CONTRACT_PROMPTS = {
@@ -135,9 +138,18 @@ def _build_summary(title: str, description: str, category: str, severity: str) -
     try:
         summary = ai_service.summarize(raw)
     except Exception:
+        log.exception("Summary model failed; using the original text")
         summary = raw
     summary = " ".join(summary.split())
     return summary[:497].rstrip() + "..." if len(summary) > 500 else summary
+
+
+def warm_up() -> None:
+    """Load every model once, so the first citizen does not have to wait for it."""
+    blank = Image.new("RGB", (224, 224))
+    _classify_image_contract(blank)
+    _image_severity_contract(blank, "pothole")
+    ai_service.summarizer()
 
 
 def analyze(

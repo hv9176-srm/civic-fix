@@ -8,6 +8,7 @@ the model version RULES_VERSION, so nobody mistakes them for a trained model.
 import importlib
 import logging
 import re
+import threading
 from functools import lru_cache
 from pathlib import Path
 
@@ -16,7 +17,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from .config import settings
 from .models import Category, Severity
 
-log = logging.getLogger(__name__)
+log = logging.getLogger("uvicorn.error")
+_warming_up = threading.Event()
 RULES_VERSION = "keyword-rules-v1"
 
 
@@ -106,10 +108,30 @@ def _load_model():
     return getattr(importlib.import_module(module), function)
 
 
+def warm_up() -> None:
+    """Loads the model when the server starts. Until it is ready, keyword rules are used."""
+    if not settings.ai_analyzer:
+        return
+    _warming_up.set()
+
+    def load() -> None:
+        try:
+            _load_model()
+            module = importlib.import_module(settings.ai_analyzer.partition(":")[0])
+            getattr(module, "warm_up", lambda: None)()
+            log.info("AI model is ready")
+        except Exception:
+            log.exception("AI model could not be loaded")
+        finally:
+            _warming_up.clear()
+
+    threading.Thread(target=load, name="ai-warm-up", daemon=True).start()
+
+
 def analyze(
     title: str, description: str, hint: Category | None, image_paths: list[Path]
 ) -> Analysis:
-    if settings.ai_analyzer:
+    if settings.ai_analyzer and not _warming_up.is_set():
         try:
             result = _load_model()(
                 title=title,
