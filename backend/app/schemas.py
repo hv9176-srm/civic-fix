@@ -339,6 +339,39 @@ class AuditCheck(BaseModel):
     first_bad_id: int | None
 
 
+class Agreement(BaseModel):
+    """How often staff kept the automatic answer."""
+
+    checked: int
+    kept: int
+
+
+class ModelInsight(BaseModel):
+    model_config = ConfigDict(protected_namespaces=())
+
+    model_version: str
+    category: Agreement
+    severity: Agreement
+
+
+class CategoryChange(BaseModel):
+    suggested: str
+    corrected: str
+    count: int
+
+
+class InsightsOut(BaseModel):
+    models: list[ModelInsight]
+    category_changes: list[CategoryChange]
+    resolved: int
+    resolved_on_time: int
+    median_hours_to_assign: float | None
+    median_hours_to_resolve: float | None
+    hours_to_resolve_90th: float | None
+    escalated_ever: int
+    total: int
+
+
 class StatsOut(BaseModel):
     total: int
     open: int

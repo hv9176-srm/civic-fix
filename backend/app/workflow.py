@@ -70,7 +70,10 @@ def analyze(complaint: Complaint, images: list[ComplaintImage]) -> ai.Analysis:
         complaint.category = result.detected_category if confident else Category.other
     complaint.severity = result.severity
     complaint.priority_score = result.priority_score
-    complaint.ai = result.model_dump(mode="json")
+    # Kept for the insights page: who chose the category, and which one was used at first.
+    complaint.ai = result.model_dump(mode="json") | {
+        "auto": complaint.auto_category, "used_category": complaint.category.value,
+    }
     set_deadline(complaint, complaint.created_at)
     return result
 
