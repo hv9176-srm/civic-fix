@@ -1,0 +1,8 @@
+torch
+torchvision
+transformers>=4.44,<5
+sentencepiece
+fastapi
+uvicorn[standard]
+python-multipart
+pillow
