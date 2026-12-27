@@ -38,6 +38,7 @@ export function ReportIssuePage() {
     latitude: DEFAULT_CENTER.lat,
     longitude: DEFAULT_CENTER.lng,
     address: '',
+    pinSet: false, // the starting position is only the city centre
   });
 
   const [selectedFiles, setSelectedFiles] = useState([]); // [{ id, file, previewUrl }]
@@ -135,6 +136,11 @@ export function ReportIssuePage() {
     }
     if (!location.address.trim()) {
       setError('Please enter or search a street address / area for this issue.');
+      return;
+    }
+
+    if (!location.pinSet) {
+      setError('Please show where the issue is: click the map, search for the place, or use GPS.');
       return;
     }
 

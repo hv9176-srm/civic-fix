@@ -9,7 +9,7 @@ AI-powered civic issue reporting and tracking web application. This repository c
 - **Nearby Issues Map:** Interactive Leaflet + OpenStreetMap map with individual status/severity-coded markers, category/status/severity/search/"My Reports" filters, synced side list, and anonymized reporter labels.
 - **Live Complaint Tracking:** Citizen dashboard with stats, filters, sorting, status progression stepper, SLA countdown, escalation banner, activity/audit timeline, follow-up notes, withdrawal (while `submitted`), and live refresh polling.
 - **Resolution Proof Display:** Interactive draggable **Before / After** image comparison slider + side-by-side toggle with resolving department notes and verification timestamp.
-- **Privacy & Profile:** Anonymity defaults, notification preferences, and active session status.
+- **Privacy & Profile:** Anonymity defaults and active session status.
 
 > **Explicit Exclusions:** Duplicate complaint detection and geographic hotspot detection are deliberately excluded per project specification.
 

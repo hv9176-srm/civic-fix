@@ -84,25 +84,6 @@ export function ProfilePage() {
                   <span className="toggle-thumb" />
                 </button>
               </div>
-
-              <div className="toggle-row">
-                <div>
-                  <div className="text-sm font-semibold">Status update notifications</div>
-                  <div className="text-xs text-muted">
-                    Receive email alerts when your complaint changes status, gets escalated, or is resolved with proof.
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={Boolean(user.email_notifications)}
-                  className="toggle-btn"
-                  disabled={saving}
-                  onClick={() => handleToggle('email_notifications')}
-                >
-                  <span className="toggle-thumb" />
-                </button>
-              </div>
             </div>
 
             {savedMsg && (
