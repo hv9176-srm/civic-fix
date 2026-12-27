@@ -48,6 +48,11 @@ Restart `npm run dev` after editing `.env`. No UI code changes are required — 
 
 Setup, run and test instructions are in [backend/README.md](backend/README.md).
 
+## AI and Research
+
+- `ai-service/` recognises the issue from the photo. To switch it on, see "For Member 2" in [docs/BACKEND_NOTES.md](docs/BACKEND_NOTES.md).
+- [research/README.md](research/README.md) has the AI experiment: method, results, limits and how to repeat it.
+
 ## Structure
 
 ```text

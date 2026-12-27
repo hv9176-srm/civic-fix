@@ -1,0 +1,630 @@
+{
+  "bench": {
+    "always_same_answer": 0.167,
+    "median_ms_per_photo": 112,
+    "differences_from_single": {
+      "mean": {
+        "only_first_right": 21,
+        "only_second_right": 37,
+        "p": 0.0479
+      },
+      "sum": {
+        "only_first_right": 29,
+        "only_second_right": 36,
+        "p": 0.457
+      },
+      "probe": {
+        "only_first_right": 23,
+        "only_second_right": 65,
+        "p": 8.5e-06
+      }
+    },
+    "methods": {
+      "single": {
+        "photos": 300,
+        "accuracy": 0.513,
+        "accuracy_95": [
+          0.467,
+          0.557
+        ],
+        "right_department": 0.563,
+        "macro_f1": 0.463,
+        "macro_f1_95": [
+          0.413,
+          0.513
+        ],
+        "share_at_least_50_percent_sure": 0.77,
+        "accuracy_when_sure": 0.606,
+        "per_class": {
+          "pothole": {
+            "photos": 50,
+            "recall": 0.84,
+            "precision": 0.56
+          },
+          "garbage": {
+            "photos": 50,
+            "recall": 0.36,
+            "precision": 0.545
+          },
+          "damaged_road": {
+            "photos": 50,
+            "recall": 0.12,
+            "precision": 0.286
+          },
+          "streetlight": {
+            "photos": 50,
+            "recall": 0.78,
+            "precision": 0.542
+          },
+          "drainage": {
+            "photos": 50,
+            "recall": 0.82,
+            "precision": 0.526
+          },
+          "other": {
+            "photos": 50,
+            "recall": 0.16,
+            "precision": 0.381
+          }
+        },
+        "confusion_rows_true_columns_predicted": {
+          "pothole": {
+            "pothole": 42,
+            "garbage": 2,
+            "damaged_road": 4,
+            "streetlight": 1,
+            "drainage": 1
+          },
+          "garbage": {
+            "pothole": 4,
+            "garbage": 18,
+            "streetlight": 6,
+            "drainage": 11,
+            "other": 11
+          },
+          "damaged_road": {
+            "pothole": 11,
+            "garbage": 5,
+            "damaged_road": 6,
+            "streetlight": 13,
+            "drainage": 13,
+            "other": 2
+          },
+          "streetlight": {
+            "pothole": 6,
+            "garbage": 2,
+            "damaged_road": 2,
+            "streetlight": 39,
+            "drainage": 1
+          },
+          "drainage": {
+            "pothole": 2,
+            "garbage": 2,
+            "damaged_road": 2,
+            "streetlight": 3,
+            "drainage": 41
+          },
+          "other": {
+            "pothole": 10,
+            "garbage": 4,
+            "damaged_road": 7,
+            "streetlight": 10,
+            "drainage": 11,
+            "other": 8
+          }
+        }
+      },
+      "mean": {
+        "photos": 300,
+        "accuracy": 0.567,
+        "accuracy_95": [
+          0.517,
+          0.62
+        ],
+        "right_department": 0.59,
+        "macro_f1": 0.562,
+        "macro_f1_95": [
+          0.511,
+          0.614
+        ],
+        "share_at_least_50_percent_sure": 0.687,
+        "accuracy_when_sure": 0.709,
+        "per_class": {
+          "pothole": {
+            "photos": 50,
+            "recall": 0.64,
+            "precision": 0.842
+          },
+          "garbage": {
+            "photos": 50,
+            "recall": 0.58,
+            "precision": 0.558
+          },
+          "damaged_road": {
+            "photos": 50,
+            "recall": 0.3,
+            "precision": 0.385
+          },
+          "streetlight": {
+            "photos": 50,
+            "recall": 0.72,
+            "precision": 0.706
+          },
+          "drainage": {
+            "photos": 50,
+            "recall": 0.82,
+            "precision": 0.603
+          },
+          "other": {
+            "photos": 50,
+            "recall": 0.34,
+            "precision": 0.327
+          }
+        },
+        "confusion_rows_true_columns_predicted": {
+          "pothole": {
+            "pothole": 32,
+            "garbage": 1,
+            "damaged_road": 6,
+            "streetlight": 4,
+            "drainage": 3,
+            "other": 4
+          },
+          "garbage": {
+            "pothole": 1,
+            "garbage": 29,
+            "damaged_road": 2,
+            "streetlight": 1,
+            "drainage": 5,
+            "other": 12
+          },
+          "damaged_road": {
+            "pothole": 1,
+            "garbage": 7,
+            "damaged_road": 15,
+            "streetlight": 5,
+            "drainage": 9,
+            "other": 13
+          },
+          "streetlight": {
+            "pothole": 2,
+            "garbage": 3,
+            "damaged_road": 4,
+            "streetlight": 36,
+            "other": 5
+          },
+          "drainage": {
+            "garbage": 5,
+            "damaged_road": 2,
+            "streetlight": 1,
+            "drainage": 41,
+            "other": 1
+          },
+          "other": {
+            "pothole": 2,
+            "garbage": 7,
+            "damaged_road": 10,
+            "streetlight": 4,
+            "drainage": 10,
+            "other": 17
+          }
+        }
+      },
+      "sum": {
+        "photos": 300,
+        "accuracy": 0.537,
+        "accuracy_95": [
+          0.483,
+          0.59
+        ],
+        "right_department": 0.557,
+        "macro_f1": 0.539,
+        "macro_f1_95": [
+          0.484,
+          0.592
+        ],
+        "share_at_least_50_percent_sure": 0.78,
+        "accuracy_when_sure": 0.611,
+        "per_class": {
+          "pothole": {
+            "photos": 50,
+            "recall": 0.56,
+            "precision": 0.8
+          },
+          "garbage": {
+            "photos": 50,
+            "recall": 0.38,
+            "precision": 0.792
+          },
+          "damaged_road": {
+            "photos": 50,
+            "recall": 0.24,
+            "precision": 0.414
+          },
+          "streetlight": {
+            "photos": 50,
+            "recall": 0.66,
+            "precision": 0.688
+          },
+          "drainage": {
+            "photos": 50,
+            "recall": 0.84,
+            "precision": 0.618
+          },
+          "other": {
+            "photos": 50,
+            "recall": 0.54,
+            "precision": 0.281
+          }
+        },
+        "confusion_rows_true_columns_predicted": {
+          "pothole": {
+            "pothole": 28,
+            "damaged_road": 5,
+            "streetlight": 2,
+            "drainage": 4,
+            "other": 11
+          },
+          "garbage": {
+            "pothole": 2,
+            "garbage": 19,
+            "damaged_road": 2,
+            "streetlight": 3,
+            "drainage": 4,
+            "other": 20
+          },
+          "damaged_road": {
+            "pothole": 1,
+            "garbage": 1,
+            "damaged_road": 12,
+            "streetlight": 4,
+            "drainage": 7,
+            "other": 25
+          },
+          "streetlight": {
+            "pothole": 3,
+            "garbage": 1,
+            "damaged_road": 4,
+            "streetlight": 33,
+            "other": 9
+          },
+          "drainage": {
+            "garbage": 2,
+            "damaged_road": 2,
+            "drainage": 42,
+            "other": 4
+          },
+          "other": {
+            "pothole": 1,
+            "garbage": 1,
+            "damaged_road": 4,
+            "streetlight": 6,
+            "drainage": 11,
+            "other": 27
+          }
+        }
+      },
+      "probe": {
+        "photos": 300,
+        "accuracy": 0.653,
+        "accuracy_95": [
+          0.6,
+          0.703
+        ],
+        "right_department": 0.69,
+        "macro_f1": 0.658,
+        "macro_f1_95": [
+          0.606,
+          0.707
+        ],
+        "share_at_least_50_percent_sure": 0.683,
+        "accuracy_when_sure": 0.741,
+        "per_class": {
+          "pothole": {
+            "photos": 50,
+            "recall": 0.8,
+            "precision": 0.755
+          },
+          "garbage": {
+            "photos": 50,
+            "recall": 0.58,
+            "precision": 0.725
+          },
+          "damaged_road": {
+            "photos": 50,
+            "recall": 0.52,
+            "precision": 0.481
+          },
+          "streetlight": {
+            "photos": 50,
+            "recall": 0.72,
+            "precision": 0.783
+          },
+          "drainage": {
+            "photos": 50,
+            "recall": 0.84,
+            "precision": 0.875
+          },
+          "other": {
+            "photos": 50,
+            "recall": 0.46,
+            "precision": 0.39
+          }
+        },
+        "confusion_rows_true_columns_predicted": {
+          "pothole": {
+            "pothole": 40,
+            "garbage": 1,
+            "damaged_road": 6,
+            "streetlight": 3
+          },
+          "garbage": {
+            "garbage": 29,
+            "damaged_road": 6,
+            "drainage": 3,
+            "other": 12
+          },
+          "damaged_road": {
+            "pothole": 5,
+            "garbage": 3,
+            "damaged_road": 26,
+            "streetlight": 1,
+            "drainage": 1,
+            "other": 14
+          },
+          "streetlight": {
+            "pothole": 3,
+            "damaged_road": 3,
+            "streetlight": 36,
+            "other": 8
+          },
+          "drainage": {
+            "garbage": 1,
+            "damaged_road": 4,
+            "streetlight": 1,
+            "drainage": 42,
+            "other": 2
+          },
+          "other": {
+            "pothole": 5,
+            "garbage": 6,
+            "damaged_road": 9,
+            "streetlight": 5,
+            "drainage": 2,
+            "other": 23
+          }
+        }
+      }
+    }
+  },
+  "real": {
+    "always_same_answer": 0.342,
+    "median_ms_per_photo": 109,
+    "differences_from_single": {
+      "mean": {
+        "only_first_right": 31,
+        "only_second_right": 25,
+        "p": 0.504
+      },
+      "sum": {
+        "only_first_right": 21,
+        "only_second_right": 24,
+        "p": 0.766
+      },
+      "probe": {
+        "only_first_right": 48,
+        "only_second_right": 35,
+        "p": 0.187
+      }
+    },
+    "methods": {
+      "single": {
+        "photos": 281,
+        "accuracy": 0.819,
+        "accuracy_95": [
+          0.776,
+          0.858
+        ],
+        "right_department": 0.932,
+        "macro_f1": 0.885,
+        "macro_f1_95": [
+          0.853,
+          0.914
+        ],
+        "share_at_least_50_percent_sure": 0.979,
+        "accuracy_when_sure": 0.829,
+        "per_class": {
+          "pothole": {
+            "photos": 96,
+            "recall": 0.667,
+            "precision": 0.97
+          },
+          "garbage": {
+            "photos": 95,
+            "recall": 0.979,
+            "precision": 0.969
+          },
+          "other": {
+            "photos": 90,
+            "recall": 0.811,
+            "precision": 0.986
+          }
+        },
+        "confusion_rows_true_columns_predicted": {
+          "pothole": {
+            "pothole": 64,
+            "damaged_road": 32
+          },
+          "garbage": {
+            "garbage": 93,
+            "streetlight": 1,
+            "other": 1
+          },
+          "other": {
+            "pothole": 2,
+            "garbage": 3,
+            "damaged_road": 3,
+            "streetlight": 7,
+            "drainage": 2,
+            "other": 73
+          }
+        }
+      },
+      "mean": {
+        "photos": 281,
+        "accuracy": 0.797,
+        "accuracy_95": [
+          0.754,
+          0.84
+        ],
+        "right_department": 0.904,
+        "macro_f1": 0.868,
+        "macro_f1_95": [
+          0.834,
+          0.9
+        ],
+        "share_at_least_50_percent_sure": 0.961,
+        "accuracy_when_sure": 0.811,
+        "per_class": {
+          "pothole": {
+            "photos": 96,
+            "recall": 0.677,
+            "precision": 1.0
+          },
+          "garbage": {
+            "photos": 95,
+            "recall": 1.0,
+            "precision": 0.931
+          },
+          "other": {
+            "photos": 90,
+            "recall": 0.711,
+            "precision": 1.0
+          }
+        },
+        "confusion_rows_true_columns_predicted": {
+          "pothole": {
+            "pothole": 65,
+            "damaged_road": 30,
+            "drainage": 1
+          },
+          "garbage": {
+            "garbage": 95
+          },
+          "other": {
+            "garbage": 7,
+            "damaged_road": 7,
+            "streetlight": 8,
+            "drainage": 4,
+            "other": 64
+          }
+        }
+      },
+      "sum": {
+        "photos": 281,
+        "accuracy": 0.829,
+        "accuracy_95": [
+          0.79,
+          0.872
+        ],
+        "right_department": 0.911,
+        "macro_f1": 0.888,
+        "macro_f1_95": [
+          0.857,
+          0.919
+        ],
+        "share_at_least_50_percent_sure": 0.918,
+        "accuracy_when_sure": 0.872,
+        "per_class": {
+          "pothole": {
+            "photos": 96,
+            "recall": 0.74,
+            "precision": 0.986
+          },
+          "garbage": {
+            "photos": 95,
+            "recall": 0.989,
+            "precision": 0.931
+          },
+          "other": {
+            "photos": 90,
+            "recall": 0.756,
+            "precision": 1.0
+          }
+        },
+        "confusion_rows_true_columns_predicted": {
+          "pothole": {
+            "pothole": 71,
+            "damaged_road": 23,
+            "drainage": 2
+          },
+          "garbage": {
+            "garbage": 94,
+            "streetlight": 1
+          },
+          "other": {
+            "pothole": 1,
+            "garbage": 7,
+            "damaged_road": 6,
+            "streetlight": 5,
+            "drainage": 3,
+            "other": 68
+          }
+        }
+      },
+      "probe": {
+        "photos": 281,
+        "accuracy": 0.772,
+        "accuracy_95": [
+          0.726,
+          0.815
+        ],
+        "right_department": 0.811,
+        "macro_f1": 0.784,
+        "macro_f1_95": [
+          0.734,
+          0.827
+        ],
+        "share_at_least_50_percent_sure": 0.804,
+        "accuracy_when_sure": 0.827,
+        "per_class": {
+          "pothole": {
+            "photos": 96,
+            "recall": 0.844,
+            "precision": 0.953
+          },
+          "garbage": {
+            "photos": 95,
+            "recall": 0.979,
+            "precision": 0.699
+          },
+          "other": {
+            "photos": 90,
+            "recall": 0.478,
+            "precision": 0.977
+          }
+        },
+        "confusion_rows_true_columns_predicted": {
+          "pothole": {
+            "pothole": 81,
+            "damaged_road": 11,
+            "streetlight": 1,
+            "drainage": 2,
+            "other": 1
+          },
+          "garbage": {
+            "pothole": 1,
+            "garbage": 93,
+            "drainage": 1
+          },
+          "other": {
+            "pothole": 3,
+            "garbage": 40,
+            "damaged_road": 4,
+            "other": 43
+          }
+        }
+      }
+    }
+  }
+}
